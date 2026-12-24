@@ -59,7 +59,6 @@ export const about = {
     { k: "school", v: "University of Pittsburgh" },
     { k: "degree", v: "B.S. Computer Science, minor in Economics" },
     { k: "graduating", v: "May 2029" },
-    { k: "gpa", v: "3.21 / 4.0" },
     { k: "based in", v: "Pittsburgh, PA" },
   ],
   skills: [

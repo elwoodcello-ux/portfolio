@@ -165,7 +165,7 @@ export const projects: Project[] = [
     description:
       "A live calling app that lets a group hold one conversation across languages, streaming speech through ElevenLabs speech-to-text, translation and text-to-speech over WebSockets.",
     stats: [
-      { value: "−50%", label: "speak-to-hear delay" },
+      { value: "Streaming", label: "audio plays as it downloads" },
       { value: "2 calls, not 4", label: "translations per sentence" },
     ],
     tech: ["TypeScript", "Next.js", "ElevenLabs", "WebRTC", "Socket.IO"],
@@ -178,8 +178,8 @@ export const projects: Project[] = [
     description:
       "A reproducible pipeline over 315,000+ municipal inspection records that parses a free-text violation field into a normalized table, then uses SQL window functions to measure post-failure compliance.",
     stats: [
-      { value: "315k+", label: "records cleaned" },
-      { value: "87.4%", label: "passed re-inspection, avg 14.4 days" },
+      { value: "315k+", label: "records processed" },
+      { value: "87.4%", label: "of failures passed next time, avg 14.4 days" },
     ],
     tech: ["Python", "SQLite", "Pandas", "SQL"],
     links: [{ label: "Code on GitHub", href: "https://github.com/elwoodcello-ux/chicago-food-inspections" }],

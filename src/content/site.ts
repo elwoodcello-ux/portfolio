@@ -26,6 +26,9 @@ export const site = {
     linkedin: "https://www.linkedin.com/in/andrewelwood",
   },
 
+  // Usernames for the live "This week" section. Leave leetcode empty to show GitHub only.
+  activity: { github: "elwoodcello-ux", leetcode: "Ando456" as string },
+
   resumes: [
     { label: "Engineering resume", href: "/resume/Andrew_Elwood_Resume.pdf" },
     { label: "Product resume", href: "/resume/Andrew_Elwood_Resume_PM.pdf" },
@@ -56,7 +59,7 @@ export const about = {
     { k: "school", v: "University of Pittsburgh" },
     { k: "degree", v: "B.S. Computer Science, minor in Economics" },
     { k: "graduating", v: "May 2029" },
-    { k: "gpa", v: "4.0 / 4.0" },
+    { k: "gpa", v: "3.21 / 4.0" },
     { k: "based in", v: "Pittsburgh, PA" },
   ],
   skills: [

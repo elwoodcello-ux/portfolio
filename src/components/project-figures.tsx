@@ -100,11 +100,11 @@ export function FluidFigure() {
       whileInView="show"
       viewport={{ once: true, margin: "0px 0px -20% 0px" }}
       className="grid gap-3 sm:grid-cols-2"
-      aria-label="Illustration of Fluid's two optimisations: audio plays while still downloading, halving the wait; each sentence is translated once per language, not once per listener."
+      aria-label="Illustration of Fluid's two optimisations: audio plays while still downloading, shortening the wait; each sentence is translated once per language, not once per listener."
     >
       {/* Wait before hearing the translation: before vs after (relative). */}
       <motion.div variants={item} className={panel}>
-        <p className={label}>time to first sound</p>
+        <p className={label}>time to first sound (illustrative)</p>
         <div className="mt-4 space-y-3.5">
           <Bar name="before" note="wait for the whole clip" width="100%" tone="muted" />
           <Bar name="after" note="play while it downloads" width="50%" tone="accent" />

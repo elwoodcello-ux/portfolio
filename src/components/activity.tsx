@@ -1,3 +1,4 @@
+import { CirclePlay } from "lucide-react";
 import { getWeek, type RepoWork } from "@/lib/activity";
 import { GitHubIcon, LeetCodeIcon } from "./icons";
 import { Reveal } from "./motion";
@@ -9,12 +10,15 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** Live feed of the last seven days. Hides itself when there's nothing to show. */
 export async function Activity() {
   const week = await getWeek();
-  const active = week.filter((d) => d.repos.length + d.solves.length > 0).reverse();
+  const active = week.filter((d) => d.repos.length + d.solves.length + d.videos.length > 0).reverse();
   if (active.length === 0) return null;
 
   const commits = week.reduce((n, d) => n + d.repos.reduce((m, r) => m + r.commits, 0), 0);
   const solved = week.reduce((n, d) => n + d.solves.length, 0);
-  const summary = [commits && plural(commits, "commit"), solved && `${solved} solved`].filter(Boolean).join(" · ");
+  const videos = week.reduce((n, d) => n + d.videos.length, 0);
+  const summary = [commits && plural(commits, "commit"), solved && `${solved} solved`, videos && plural(videos, "video")]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <section id="activity" aria-labelledby="activity-heading" className="py-20 sm:py-28">
@@ -36,6 +40,22 @@ export async function Activity() {
                     {day.weekday}, {day.label}
                   </p>
                   <ul className="space-y-6">
+                    {day.videos.map((v) => (
+                      <li key={v.id} className="grid grid-cols-[1.25rem_1fr] gap-3">
+                        <CirclePlay aria-hidden="true" className="mt-1.5 size-4 text-accent" />
+                        <div>
+                          <p className="text-lg font-medium leading-7 text-fg">Posted a video</p>
+                          <a
+                            href={`https://www.youtube.com/watch?v=${v.id}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="mt-1.5 inline-block text-[15px] leading-6 text-muted transition-colors hover:text-fg"
+                          >
+                            <span className="link-underline">{v.title}</span>
+                          </a>
+                        </div>
+                      </li>
+                    ))}
                     {day.solves.length > 0 ? (
                       <li className="grid grid-cols-[1.25rem_1fr] gap-3">
                         <LeetCodeIcon className="mt-1.5 size-4 text-accent" />

@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
+import { getVideos } from "./videos";
 
 const DAY_MS = 86_400_000;
 const HOUSEKEEPING = /readme|status|typo|clean ?up|format/i;
@@ -7,7 +8,16 @@ const LEETCODE_API = process.env.LEETCODE_API ?? "https://leetcode.com/graphql";
 
 export type RepoWork = { name: string; href: string; commits: number; merged: number; notes: string[] };
 export type Solve = { title: string; problem: string; solution: string };
-export type Day = { key: string; label: string; weekday: string; total: number; repos: RepoWork[]; solves: Solve[] };
+export type Upload = { id: string; title: string };
+export type Day = {
+  key: string;
+  label: string;
+  weekday: string;
+  total: number;
+  repos: RepoWork[];
+  solves: Solve[];
+  videos: Upload[];
+};
 
 type Commit = { at: string; repo: string; href: string; message: string };
 type Merge = { at: string; repo: string; href: string };
@@ -20,7 +30,7 @@ const format = (d: Date, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-US", { timeZone: site.timezone, ...options }).format(d);
 
 /**
- * The last seven days of public GitHub commits, merged pull requests and LeetCode solves, oldest day first.
+ * The last seven days of public GitHub commits, merged pull requests, LeetCode solves and YouTube videos, oldest day first.
  * Checked again every 15 minutes. A source that can't be reached is left out.
  */
 export async function getWeek(): Promise<Day[]> {
@@ -29,7 +39,12 @@ export async function getWeek(): Promise<Day[]> {
 
   const now = Date.now();
   const since = dayKey(new Date(now - 7 * DAY_MS));
-  const [commits, merges, solves] = await Promise.all([getCommits(since), getMerges(since), getSolves()]);
+  const [commits, merges, solves, uploads] = await Promise.all([
+    getCommits(since),
+    getMerges(since),
+    getSolves(),
+    getVideos(),
+  ]);
 
   return Array.from({ length: 7 }, (_, i) => {
     const date = new Date(now - (6 - i) * DAY_MS);
@@ -38,13 +53,15 @@ export async function getWeek(): Promise<Day[]> {
     const repos = groupByRepo(commits.filter(onDay), merges.filter(onDay));
     // Newest first, and only the latest submission if a problem was solved twice in a day.
     const solved = solves.filter(onDay).filter((s, n, all) => all.findIndex((o) => o.problem === s.problem) === n);
+    const videos = uploads.filter(onDay).map(({ id, title }) => ({ id, title }));
     return {
       key,
       label: format(date, { month: "short", day: "numeric" }),
       weekday: format(date, { weekday: "short" }),
-      total: repos.reduce((n, r) => n + r.commits, 0) + solved.length,
+      total: repos.reduce((n, r) => n + r.commits, 0) + solved.length + videos.length,
       repos,
       solves: solved.map(({ title, problem, solution }) => ({ title, problem, solution })),
+      videos,
     };
   });
 }

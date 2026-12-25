@@ -7,7 +7,7 @@ import { Container, SectionHeading } from "./ui";
 
 /** Latest YouTube uploads: the newest one large, up to three more below. Hides itself when there are none. */
 export async function Videos() {
-  const [latest, ...older] = await getVideos();
+  const [latest, ...older] = (await getVideos()).slice(0, 4);
   if (!latest) return null;
 
   return (

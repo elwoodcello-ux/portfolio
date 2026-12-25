@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
 
-export type Video = { id: string; title: string; date: string; thumbnail: string };
+export type Video = { id: string; title: string; at: string; date: string; thumbnail: string };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'" };
 const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|#39|apos);/g, (_, name: string) => ENTITIES[name]);
@@ -18,7 +18,7 @@ export async function getVideos(): Promise<Video[]> {
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${site.youtube.channelId}`);
     if (!res.ok) return [];
-    const entries = (await res.text()).split("<entry>").slice(1, 5);
+    const entries = (await res.text()).split("<entry>").slice(1);
 
     const videos = await Promise.all(
       entries.map(async (entry) => {
@@ -29,6 +29,7 @@ export async function getVideos(): Promise<Video[]> {
         return {
           id,
           title: decode(title),
+          at: published,
           date: new Intl.DateTimeFormat("en-US", {
             timeZone: site.timezone,
             month: "short",

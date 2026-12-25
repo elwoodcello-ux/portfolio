@@ -24,7 +24,7 @@ export function WeekBars({ days }: { days: { key: string; weekday: string; total
           </div>
           <p className="mt-2 text-center font-mono text-[11px] text-subtle">
             {d.weekday}
-            <span className="sr-only">: {d.total} commits and solves</span>
+            <span className="sr-only">: {d.total} commits, solves and videos</span>
           </p>
         </li>
       ))}

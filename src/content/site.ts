@@ -151,12 +151,25 @@ export const projects: Project[] = [
       "An AI web app for freelancers. Paste a project brief and FlowFrame breaks it into phases, deliverables and time estimates as a shareable visual workflow. It's built around three pain points: underestimated timelines, unclear structure and undefined financial scope.",
     stats: [
       { value: "< 1 min", label: "brief to workflow" },
-      { value: "Pro tier", label: "live, paid subscriptions" },
+      { value: "Pro tier", label: "paid plan, live on Stripe" },
       { value: "1 person", label: "design, build, deploy" },
     ],
     tech: ["FastAPI", "PostgreSQL", "Gemini", "Stripe", "Resend", "Render"],
     links: [{ label: "flowframeapp.com", href: "https://flowframeapp.com" }],
     featured: true,
+  },
+    {
+    name: "Lake Michigan Shoreline Tracker",
+    tagline: "How far has my home beach moved?",
+    context: "Personal project · Python + satellite imagery",
+    description:
+      "I grew up on this beach and watched it shrink in 2019 and 2020. This pipeline combines Landsat imagery into one cloud-masked picture per summer, separates land from water, and measures how far the waterline moved compared with 2013. When three years came out 5 to 7 m too high, I traced it to Landsat 7's drifting orbit and limited that satellite to data through 2016.",
+    stats: [
+      { value: "57 m", label: "farthest inland, 1986 vs. 2013" },
+      { value: "6.7 km", label: "of shoreline, 1984 to 2025" },
+    ],
+    tech: ["Python", "Google Earth Engine", "Landsat 5, 7, 8", "Matplotlib"],
+    links: [{ label: "Code on GitHub", href: "https://github.com/elwoodcello-ux/lake-michigan-shoreline-tracker" }],
   },
   {
     name: "Fluid",

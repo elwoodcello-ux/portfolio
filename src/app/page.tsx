@@ -9,6 +9,7 @@ import { MotionProvider } from "@/components/motion";
 import { Nav } from "@/components/nav";
 import { Projects } from "@/components/projects";
 import { SmoothScroll } from "@/components/scroll-fx";
+import { Videos } from "@/components/videos";
 import { CommandMenu } from "@/components/command-menu";
 import { site } from "@/content/site";
 import { getSiteUrl } from "@/lib/site-url";
@@ -44,6 +45,7 @@ export default function Home() {
         <About />
         <Experience />
         <Projects />
+        <Videos />
         <Activity />
         <Contributions />
         <Contact />

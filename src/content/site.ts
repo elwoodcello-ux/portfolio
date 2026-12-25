@@ -29,6 +29,13 @@ export const site = {
   // Usernames for the live "This week" section. Leave leetcode empty to show GitHub only.
   activity: { github: "elwoodcello-ux", leetcode: "Ando456" as string },
 
+  // The Videos section shows the newest public uploads from this channel.
+  youtube: {
+    href: "https://www.youtube.com/@andrewelwoodCS",
+    channelId: "UCbCfMX-d8cZWfk1NFF2KKuw",
+    blurb: "I solve LeetCode problems on camera and talk through the approach, the code, and the time and space complexity.",
+  },
+
   resumes: [
     { label: "Engineering resume", href: "/resume/Andrew_Elwood_Resume.pdf" },
     { label: "Product resume", href: "/resume/Andrew_Elwood_Resume_PM.pdf" },

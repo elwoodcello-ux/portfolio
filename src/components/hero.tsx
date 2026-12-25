@@ -73,7 +73,7 @@ export function Hero() {
               className="mt-7 max-w-4xl text-[clamp(1.5rem,3.2vw,2.4rem)] font-medium leading-[1.12] tracking-[-0.02em] text-fg sm:mt-10"
             >
               <span className="sr-only">
-                Andrew builds software that freelancers pay for, that speaks in your own voice, that
+                Andrew builds software that turns briefs into workflows, that speaks in your own voice, that
                 translates a live call, and that finds signal in 315,000 rows.
               </span>
               <span aria-hidden="true">Builds software</span>{" "}

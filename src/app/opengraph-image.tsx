@@ -40,7 +40,7 @@ export default async function OpenGraphImage() {
             <div style={{ fontSize: 124, fontWeight: 700, lineHeight: 0.92, letterSpacing: "-0.04em" }}>{first}</div>
             <div style={{ fontSize: 124, fontWeight: 700, lineHeight: 0.92, letterSpacing: "-0.04em" }}>{rest.join(" ")}</div>
             <div style={{ display: "flex", fontSize: 40, fontWeight: 500, lineHeight: 1.2, marginTop: 28, color: "#bababf" }}>
-              Builds software that freelancers pay for.
+              Builds software that turns briefs into workflows.
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 24, fontWeight: 500, color: "#a0a0a6" }}>

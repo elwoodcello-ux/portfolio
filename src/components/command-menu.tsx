@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Check, Copy, CornerDownLeft, FileText, Mail, Moon, Search, Sun } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CirclePlay, Copy, CornerDownLeft, FileText, Mail, Moon, Search, Sun } from "lucide-react";
 import { projects, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { GitHubIcon, LinkedInIcon } from "./icons";
@@ -122,17 +122,36 @@ function buildItems(theme: Theme, onCopied: () => void): Item[] {
       icon: <GitHubIcon className={iconCls} />,
       run: () => openTab(site.links.github),
     },
+    {
+      id: "youtube",
+      group: "Links",
+      label: "YouTube",
+      hint: site.youtube.href.replace(/^https?:\/\/(www\.)?/, ""),
+      keywords: "videos channel leetcode social watch",
+      icon: <CirclePlay className={iconCls} aria-hidden="true" />,
+      run: () => openTab(site.youtube.href),
+    },
     ...projectLinks,
-    ...(["about", "experience", "projects", "contact"] as const).map((s) => ({
+    ...SECTIONS.map(({ id: s, keywords }) => ({
       id: `goto-${s}`,
       group: "Go to" as const,
       label: s[0].toUpperCase() + s.slice(1),
-      keywords: "section jump scroll navigate",
+      keywords: `section jump scroll navigate ${keywords}`,
       icon: <ArrowRight className={iconCls} aria-hidden="true" />,
       run: () => scrollToSection(s),
     })),
   ];
 }
+
+/** Sections you can jump to, with extra words that should find them. */
+const SECTIONS = [
+  { id: "about", keywords: "" },
+  { id: "experience", keywords: "work jobs internship" },
+  { id: "projects", keywords: "work" },
+  { id: "videos", keywords: "youtube leetcode watch" },
+  { id: "activity", keywords: "this week weekly github commits leetcode contributions" },
+  { id: "contact", keywords: "" },
+];
 
 const GROUPS: Group[] = ["Actions", "Links", "Go to"];
 

@@ -13,6 +13,8 @@ const sections = [
   { id: "about", label: "about" },
   { id: "experience", label: "experience" },
   { id: "projects", label: "projects" },
+  { id: "videos", label: "videos" },
+  { id: "activity", label: "activity" },
   { id: "contact", label: "contact" },
 ];
 
@@ -96,7 +98,7 @@ export function Nav() {
         </a>
 
         {/* Desktop */}
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           <ul className="flex items-center">
             {sections.map((s) => (
               <li key={s.id}>
@@ -134,7 +136,7 @@ export function Nav() {
         </div>
 
         {/* Mobile */}
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -167,7 +169,7 @@ export function Nav() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto", transition: { duration: 0.35, ease: EASE_OUT } }}
             exit={{ opacity: 0, y: -6, transition: { duration: 0.18, ease: EASE_OUT } }}
-            className="overflow-hidden md:hidden"
+            className="overflow-hidden lg:hidden"
           >
             <ul className="px-5 pb-6 pt-2">
               {sections.map((s, i) => (

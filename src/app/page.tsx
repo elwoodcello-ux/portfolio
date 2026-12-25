@@ -1,6 +1,7 @@
 import { About } from "@/components/about";
 import { Activity } from "@/components/activity";
 import { Contact } from "@/components/contact";
+import { Contributions } from "@/components/contributions";
 import { Experience } from "@/components/experience";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/hero";
@@ -44,6 +45,7 @@ export default function Home() {
         <Experience />
         <Projects />
         <Activity />
+        <Contributions />
         <Contact />
       </main>
       <Footer />

@@ -44,7 +44,7 @@ export const site = {
 
 /** The italic line in the hero cycles through these. Each one maps to real work below. */
 export const heroPhrases = [
-  "that freelancers pay for.",
+  "that turns briefs into workflows.",
   "that speaks in your own voice.",
   "that translates a live call.",
   "that finds signal in 315,000 rows.",

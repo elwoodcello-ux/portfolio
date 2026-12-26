@@ -9,41 +9,58 @@ const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|#39|apos);/g, (_, name
 /**
  * The newest public videos on the YouTube channel, newest first.
  * Reads the channel's public feed, so no key is needed. Checked again every 30 minutes.
- * Unlisted and private videos are never in the feed. Returns an empty list if YouTube can't be reached.
+ * Unlisted and private videos are never in the feed. That feed is sometimes down, so when it can't be
+ * read this uses the saved list in site.ts and checks again after 5 minutes.
  */
 export async function getVideos(): Promise<Video[]> {
   "use cache";
-  cacheLife({ stale: 300, revalidate: 1800, expire: 604800 });
 
-  try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${site.youtube.channelId}`);
-    if (!res.ok) return [];
-    const entries = (await res.text()).split("<entry>").slice(1);
+  const feed = await readFeed();
+  if (feed) cacheLife({ stale: 300, revalidate: 1800, expire: 604800 });
+  else cacheLife({ stale: 300, revalidate: 300, expire: 604800 });
 
-    const videos = await Promise.all(
-      entries.map(async (entry) => {
-        const id = entry.match(/<yt:videoId>([\w-]+)</)?.[1];
-        const title = entry.match(/<title>([^<]+)</)?.[1];
-        const published = entry.match(/<published>([^<]+)</)?.[1];
-        if (!id || !title || !published) return null;
-        return {
-          id,
-          title: decode(title),
-          at: published,
-          date: new Intl.DateTimeFormat("en-US", {
-            timeZone: site.timezone,
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }).format(new Date(published)),
-          thumbnail: await bestThumbnail(id),
-        };
-      }),
-    );
-    return videos.filter((v) => v !== null);
-  } catch {
-    return [];
+  return Promise.all(
+    (feed ?? site.youtube.saved).map(async ({ id, title, at }) => ({
+      id,
+      title,
+      at,
+      date: new Intl.DateTimeFormat("en-US", {
+        timeZone: site.timezone,
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(new Date(at)),
+      thumbnail: await bestThumbnail(id),
+    })),
+  );
+}
+
+/** Tries the channel feed and the uploads playlist feed, which list the same videos, a few times each. */
+async function readFeed(): Promise<Pick<Video, "id" | "title" | "at">[] | null> {
+  const { channelId } = site.youtube;
+  const queries = [`channel_id=${channelId}`, `playlist_id=UU${channelId.slice(2)}`];
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const res = await fetch(`https://www.youtube.com/feeds/videos.xml?${queries[attempt % 2]}`, {
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) {
+        const videos = (await res.text())
+          .split("<entry>")
+          .slice(1)
+          .flatMap((entry) => {
+            const id = entry.match(/<yt:videoId>([\w-]+)</)?.[1];
+            const title = entry.match(/<title>([^<]+)</)?.[1];
+            const at = entry.match(/<published>([^<]+)</)?.[1];
+            return id && title && at ? [{ id, title: decode(title), at }] : [];
+          });
+        if (videos.length > 0) return videos;
+      }
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 400));
   }
+  return null;
 }
 
 /** The sharp version only exists for HD uploads, so fall back to the one every video has. */

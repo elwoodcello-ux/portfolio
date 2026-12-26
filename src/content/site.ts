@@ -34,6 +34,11 @@ export const site = {
     href: "https://www.youtube.com/@andrewelwoodCS",
     channelId: "UCbCfMX-d8cZWfk1NFF2KKuw",
     blurb: "I solve LeetCode problems on camera and talk through the approach, the code, and the time and space complexity.",
+    /** Shown only when YouTube's feed is down. Newest first. */
+    saved: [
+      { id: "UPPwheeOfWI", title: "Climbing Stairs (LeetCode 70) in Python | Day 2", at: "2026-12-25T15:50:10-08:00" },
+      { id: "Zr0ftCGRfS8", title: "Two Sum (LeetCode 1) in Python | Day 1", at: "2026-12-25T10:24:17-08:00" },
+    ],
   },
 
   resumes: [

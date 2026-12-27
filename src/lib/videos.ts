@@ -7,20 +7,20 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|#39|apos);/g, (_, name: string) => ENTITIES[name]);
 
 /**
- * The newest public videos on the YouTube channel, newest first.
- * Reads the channel's public feed, so no key is needed. Checked again every 30 minutes.
- * Unlisted and private videos are never in the feed. That feed is sometimes down, so when it can't be
- * read this uses the saved list in site.ts and checks again after 5 minutes.
+ * The newest public videos on the YouTube channel, newest first. Checked again every 30 minutes.
+ * Uses YouTube's official API when YOUTUBE_API_KEY is set, because the public feed is often down.
+ * Without a key, or if the API fails, it tries the feed. If both fail it uses the saved list in
+ * site.ts and checks again after 5 minutes.
  */
 export async function getVideos(): Promise<Video[]> {
   "use cache";
 
-  const feed = await readFeed();
-  if (feed) cacheLife({ stale: 300, revalidate: 1800, expire: 604800 });
+  const found = (await readApi()) ?? (await readFeed());
+  if (found) cacheLife({ stale: 300, revalidate: 1800, expire: 604800 });
   else cacheLife({ stale: 300, revalidate: 300, expire: 604800 });
 
   return Promise.all(
-    (feed ?? site.youtube.saved).map(async ({ id, title, at }) => ({
+    (found ?? site.youtube.saved).map(async ({ id, title, at }) => ({
       id,
       title,
       at,
@@ -35,10 +35,50 @@ export async function getVideos(): Promise<Video[]> {
   );
 }
 
+type Entry = Pick<Video, "id" | "title" | "at">;
+
+/** Every channel has an uploads playlist, whose id is the channel id with UU in place of UC. */
+const uploadsPlaylist = () => `UU${site.youtube.channelId.slice(2)}`;
+
+/** Reads the uploads playlist from the official YouTube Data API. Null without a key or on any error. */
+async function readApi(): Promise<Entry[] | null> {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return null;
+  type Item = {
+    snippet: { title: string };
+    contentDetails: { videoId: string; videoPublishedAt?: string };
+    status: { privacyStatus: string };
+  };
+  const query = new URLSearchParams({
+    part: "snippet,contentDetails,status",
+    playlistId: uploadsPlaylist(),
+    maxResults: "15",
+  });
+  try {
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?${query}`, {
+      headers: { "X-Goog-Api-Key": key },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      console.error("YouTube API answered", res.status);
+      return null;
+    }
+    const videos = ((await res.json()) as { items?: Item[] }).items?.flatMap((i) => {
+      const at = i.contentDetails.videoPublishedAt;
+      return at && i.status.privacyStatus === "public"
+        ? [{ id: i.contentDetails.videoId, title: i.snippet.title, at }]
+        : [];
+    });
+    return videos?.length ? videos.sort((a, b) => b.at.localeCompare(a.at)) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Tries the channel feed and the uploads playlist feed, which list the same videos, a few times each. */
-async function readFeed(): Promise<Pick<Video, "id" | "title" | "at">[] | null> {
+async function readFeed(): Promise<Entry[] | null> {
   const { channelId } = site.youtube;
-  const queries = [`channel_id=${channelId}`, `playlist_id=UU${channelId.slice(2)}`];
+  const queries = [`channel_id=${channelId}`, `playlist_id=${uploadsPlaylist()}`];
 
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
